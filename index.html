@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ziad & Yara</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Great+Vibes&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-main: #0b0b10;
+      --bg-card: rgba(255, 255, 255, 0.06);
+      --accent: #ff6b9c;
+      --accent-soft: #ffb3c9;
+      --text-main: #f8f5ff;
+      --text-soft: #e2d7ff;
+      --error: #ff4d6a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: radial-gradient(circle at top, #1a1625 0, #05030a 55%, #000000 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* ===== Password Screen ===== */
+    .password-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #1a1625 0, #05030a 55%, #000000 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      text-align: center;
+      z-index: 999;
+    }
+
+    .password-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+      border-radius: 24px;
+      padding: 2.2rem 1.8rem;
+      max-width: 420px;
+      width: 100%;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      animation: floatIn 0.8s ease-out;
+    }
+
+    .password-heart {
+      font-family: "Great Vibes", cursive;
+      font-size: 3rem;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .password-title {
+      font-size: 1.4rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .password-sub {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      margin-bottom: 1.4rem;
+    }
+
+    .password-input-wrap {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .password-input {
+      flex: 1;
+      padding: 0.7rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--text-main);
+      outline: none;
+      font-size: 0.95rem;
+    }
+
+    .password-input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .password-btn {
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff6b9c, #ff9fbf);
+      border: none;
+      padding: 0.7rem 1.2rem;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(255, 107, 156, 0.45);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .password-btn:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 5px 15px rgba(255, 107, 156, 0.3);
+    }
+
+    .password-error {
+      font-size: 0.84rem;
+      color: var(--error);
+      min-height: 1.2em;
+      margin-bottom: 0.3rem;
+    }
+
+    .password-hint {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.98);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .password-screen.unlocked {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Shake animation for wrong password */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    .shake {
+      animation: shake 0.18s linear;
+    }
+
+    @keyframes floatIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ===== Main Content ===== */
+    .page {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      max-width: 900px;
+      width: 100%;
+      padding: 1.5rem 1.25rem 2.5rem;
+      margin: 0 auto;
+    }
+
+    .page.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.8rem;
+    }
+
+    .couple-names {
+      font-family: "Great Vibes", cursive;
+      font-size: 2.9rem;
+      color: var(--accent-soft);
+      margin-bottom: 0.4rem;
+    }
+
+    .welcome-text {
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 0.8rem;
+    }
+
+    .hero-message {
+      font-size: 1rem;
+      color: var(--text-soft);
+    }
+
+    .hero-photo {
+      margin-top: 1.5rem;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      max-height: 320px;
+    }
+
+    .hero-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1.03);
+      transition: transform 4s ease;
+    }
+
+    .page.visible .hero-photo img {
+      transform: scale(1);
+    }
+
+    /* ===== Gallery ===== */
+    .gallery-section {
+      margin-top: 2.1rem;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      margin-bottom: 0.8rem;
+      color: var(--accent-soft);
+    }
+
+    .gallery-strip {
+      display: flex;
+      gap: 1rem;
+      overflow-x: auto;
+      padding-bottom: 0.4rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent-soft) transparent;
+    }
+
+    .gallery-strip::-webkit-scrollbar {
+      height: 6px;
+    }
+    .gallery-strip::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .gallery-strip::-webkit-scrollbar-thumb {
+      background: linear-gradient(90deg, var(--accent), var(--accent-soft));
+      border-radius: 999px;
+    }
+
+    .photo-card {
+      min-width: 210px;
+      max-width: 220px;
+      background: var(--bg-card);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      position: relative;
+      transform: translateY(8px);
+      opacity: 0;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .photo-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-caption {
+      padding: 0.6rem 0.8rem 0.9rem;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    /* ===== Poem / Love Letter ===== */
+    .poem-section {
+      margin-top: 2.4rem;
+      background: var(--bg-card);
+      border-radius: 22px;
+      padding: 1.5rem 1.3rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .poem-title {
+      font-family: "Great Vibes", cursive;
+      font-size: 2rem;
+      color: var(--accent-soft);
+      margin-bottom: 0.75rem;
+      text-align: center;
+    }
+
+    .poem-body {
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: var(--text-soft);
+      text-align: left;
+      white-space: pre-line;
+    }
+
+    .poem-body span.heart {
+      color: var(--accent);
+      font-size: 1.1rem;
+    }
+
+    footer {
+      margin-top: 1.7rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.52);
+    }
+
+    footer span {
+      color: var(--accent-soft);
+      font-family: "Great Vibes", cursive;
+      font-size: 1.1rem;
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 480px) {
+      .password-card {
+        padding: 1.8rem 1.4rem;
+      }
+      .couple-names {
+        font-size: 2.3rem;
+      }
+      .hero-photo {
+        max-height: 250px;
+      }
+      .photo-card {
+        min-width: 180px;
+        max-width: 190px;
+      }
+      .poem-section {
+        padding: 1.3rem 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== Background Music (replace src with your mp3 path) ===== -->
+  <audio id="bg-music" loop>
+    <!-- حط ملف الأغنية في نفس الفولدر مثلا love.mp3 -->
+    <source src="Albumaty.Com_wail_gsar_nkhby_lyt.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- ===== Password Screen ===== -->
+  <div class="password-screen" id="passwordScreen">
+    <div class="password-card" id="passwordCard">
+      <div class="password-heart">♥</div>
+      <div class="password-title">Enter the secret word of love</div>
+      <div class="password-sub">Just one small word opens the world of Ziad &amp; Yara.</div>
+
+      <div class="password-input-wrap">
+        <input
+          type="password"
+          id="passwordInput"
+          class="password-input"
+          placeholder="Type the password..."
+          autocomplete="off"
+        />
+        <button class="password-btn" id="passwordButton">Open</button>
+      </div>
+
+      <div class="password-error" id="passwordError"></div>
+      <div class="password-hint">Hint: the password is exactly <strong>love</strong> (all lowercase).</div>
+    </div>
+  </div>
+
+  <!-- ===== Main Page ===== -->
+  <main class="page" id="mainPage">
+    <header>
+      <div class="welcome-text">Welcome</div>
+      <div class="couple-names">Ziad &amp; Yara</div>
+      <p className="hero-message hero-message">
+        This little corner of the internet belongs only to you two —  
+        a quiet place for soft music, warm memories and endless love.
+      </p>
+
+      <!-- صورة أساسية ليكم -->
+      <div class="hero-photo">
+        <!-- غيّر src لل صورة الأساسية بتاعتكم -->
+        <img src="WhatsApp Image 2025-11-26 at 16.50.57_855c12f8.png" alt="Ziad and Yara" />
+      </div>
+    </header>
+
+    <!-- ===== Gallery ===== -->
+    <section class="gallery-section">
+      <h2 class="section-title">Our moments together</h2>
+      <div class="gallery-strip" id="galleryStrip">
+        <!-- صورة 1 -->
+        <div class="photo-card">
+          <img src="WhatsApp Image 2025-11-26 at 16.50.57_014d345b.jpg" alt="Memory 1" />
+          <div class="photo-caption">Your smiles when the world disappears and it’s just you two.</div>
+        </div>
+
+        <!-- صورة 2 -->
+        <div class="photo-card">
+          <img src="WhatsApp Image 2025-11-26 at 16.53.47_47a31907.jpg" alt="Memory 2" />
+          <div class="photo-caption">Little jokes, shared looks, and the kind of happiness that can’t be faked.</div>
+        </div>
+
+        <!-- صورة 3 -->
+        <div class="photo-card">
+          <img src="WhatsApp Image 2025-11-26 at 16.50.57_f47e8a33.jpg" alt="Memory 3" />
+          <div class="photo-caption">Even ordinary days feel magical when Ziad is next to Yara.</div>
+        </div>
+
+        <!-- صورة 4 -->
+        <div class="photo-card">
+          <img src="WhatsApp Image 2025-11-26 at 17.02.28_6b3410f0.jpg" alt="Memory 4" />
+          <div class="photo-caption">Two hearts, one story — still being written every single day.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Poem / Love Letter ===== -->
+    <section class="poem-section">
+      <h2 class="poem-title">From Yara to Ziad</h2>
+      <div class="poem-body">
+        My dearest Ziad,
+
+        I don’t just like you,  
+        I feel you in the quiet spaces between my thoughts,  
+        in the way my chest gets heavy every time I miss you,  
+        and in the way my whole world softens when I hear your name.
+
+        I love you in simple ways —
+        in the way I wait for your messages,  
+        in the way a small “are you okay?” from you  
+        can calm storms inside me that nobody else sees.
+
+        I love you in loud ways —
+        with my heart racing,  
+        with my hopes,  
+        with my dreams that always have you standing beside me  
+        no matter where life takes us.
+
+        I am not just attached to you,  
+        I am tied to you with a thread that feels stronger than fear,  
+        stronger than distance,  
+        stronger than anything that could ever try to pull us apart.
+
+        If love had a limit, I would have broken it for you long ago.  
+        If loving you was a lifetime,  
+        I would still choose you in every single version of me.
+
+        You are my favorite thought,  
+        my safest feeling,  
+        and the person I would cross any night, any distance for.
+
+        I love you, Ziad —  
+        deeply, quietly, completely —  
+        to the point where losing you feels like losing the air I breathe <span class="heart">♥</span>
+      </div>
+    </section>
+
+    <footer>
+      Made with <span>love</span> by Yara for Ziad.
+    </footer>
+  </main>
+
+  <script>
+    const passwordScreen = document.getElementById("passwordScreen");
+    const passwordCard = document.getElementById("passwordCard");
+    const passwordInput = document.getElementById("passwordInput");
+    const passwordButton = document.getElementById("passwordButton");
+    const passwordError = document.getElementById("passwordError");
+    const mainPage = document.getElementById("mainPage");
+    const bgMusic = document.getElementById("bg-music");
+    const galleryStrip = document.getElementById("galleryStrip");
+
+    const CORRECT_PASSWORD = "love";
+
+    function unlock() {
+      const value = (passwordInput.value || "").trim().toLowerCase();
+
+      if (value === CORRECT_PASSWORD) {
+        // إخفاء شاشة الباسورد
+        passwordScreen.classList.add("unlocked");
+        setTimeout(() => {
+          passwordScreen.style.display = "none";
+        }, 600);
+
+        // إظهار الصفحة
+        mainPage.classList.add("visible");
+
+        // تشغيل المزيكا (محاولة، بعض الموبايلات بتمنع الصوت لوحده لكن هنا في Click فالمفروض يشتغل)
+        try {
+          bgMusic.play().catch(() => {});
+        } catch (e) {}
+
+        passwordError.textContent = "";
+      } else {
+        passwordError.textContent = "Wrong password, try again with pure love ♥";
+        passwordCard.classList.remove("shake");
+        void passwordCard.offsetWidth; // restart animation
+        passwordCard.classList.add("shake");
+      }
+    }
+
+    passwordButton.addEventListener("click", unlock);
+
+    passwordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        unlock();
+      }
+    });
+
+    // Simple scroll-based reveal for gallery cards
+    function revealGalleryCards() {
+      const cards = document.querySelectorAll(".photo-card");
+      const triggerBottom = window.innerHeight * 0.9;
+
+      cards.forEach((card) => {
+        const rect = card.getBoundingClientRect();
+        if (rect.top < triggerBottom) {
+          card.classList.add("visible");
+        }
+      });
+    }
+
+    window.addEventListener("scroll", revealGalleryCards);
+    window.addEventListener("load", revealGalleryCards);
+  </script>
+</body>
+</html>
